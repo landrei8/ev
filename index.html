@@ -36,13 +36,17 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 .top{position:sticky;top:0;z-index:6;padding:calc(env(safe-area-inset-top) + 10px) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
 .topin{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:24px;padding:8px 8px 8px 18px}
 .topin h1{font:600 17px/1.2 Inter,sans-serif;margin:0;white-space:nowrap}
+.sdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);margin-left:6px;vertical-align:middle;transition:background .3s}
+.sdot.ok{background:#7ee2b8;box-shadow:0 0 10px rgba(126,226,184,.7)}
+.sdot.busy{background:#ffd27a}
+.sdot.err{background:var(--rose)}
 .mnav{display:flex;align-items:center;gap:2px}
 .mnav button{width:44px;height:44px;border-radius:50%;font-size:22px;line-height:1}
 .mnav button:active{background:var(--line)}
 .mnav span{padding:0 4px;font-weight:500;text-transform:capitalize;white-space:nowrap;font-size:15px;min-width:76px;text-align:center}
 </style>
 <div class="top"><div class="topin glass">
-  <h1>Încărcări</h1>
+  <h1>Încărcări <span class="sdot" id="sdot" title="Sincronizare"></span></h1>
   <div class="mnav">
     <button id="mprev" aria-label="Luna anterioară">‹</button>
     <span id="mlabel"></span>
@@ -161,9 +165,22 @@ details .body{margin-top:16px;display:grid;gap:12px}
     </details>
   </section>
 
+  <section class="card glass" id="s-sync">
+    <h2>Sincronizare</h2>
+    <p class="sub mute" id="sstatus" style="margin-bottom:14px">Datele se salvează în cloud și apar pe toate dispozitivele.</p>
+    <div id="sform" class="srow">
+      <label class="fl"><span>Parola aplicației (APP_KEY)</span><input id="skey" type="password" autocomplete="current-password" placeholder="Parola din GitHub"></label>
+      <button class="pill pri" id="sconnect" style="height:52px">Conectează</button>
+    </div>
+    <div id="son" class="btns" style="display:none">
+      <button class="pill g" id="snow">Sincronizează acum</button>
+      <button class="pill g" id="soff">Deconectează</button>
+    </div>
+  </section>
+
   <section class="card glass bk" id="s-backup">
     <details id="bdet">
-      <summary><div><h2>Backup</h2><div class="mute" style="font-size:14px">Datele stau deocamdată doar pe acest telefon</div></div></summary>
+      <summary><div><h2>Backup</h2><div class="mute" style="font-size:14px">Copie de siguranță într-un fișier</div></div></summary>
       <div class="body">
         <div class="btns">
           <button class="pill pri" id="bdown">Descarcă backup</button>
@@ -333,14 +350,15 @@ function addSession(){
   if(!(kwh>0))return $('ferr').textContent='Introdu câți kWh ai încărcat.';
   if(!(paid>=0))return $('ferr').textContent='Introdu suma plătită (0 dacă a fost gratuit).';
   if(!date)return $('ferr').textContent='Alege data.';
-  db.sessions.push({id:Date.now(),date,loc,kwh,paid});
+  const ns={id:Date.now(),date,loc,kwh,paid};db.sessions.push(ns);
   if(!save())return;
+  Q('session',String(ns.id),ns);
   $('fkwh').value='';$('fpaid').value='';
   cur=date.slice(0,7);closeSheet();render();toast('Încărcare salvată');
 }
 
 function importText(txt){
-  try{const d=JSON.parse(txt);if(!Array.isArray(d.sessions)||!Array.isArray(d.locations))throw 0;db=normalize(d);loc=db.locations[0];save();render();$('bstatus').textContent='Import reușit: '+db.sessions.length+' încărcări.'}
+  try{const d=JSON.parse(txt);if(!Array.isArray(d.sessions)||!Array.isArray(d.locations))throw 0;db=normalize(d);loc=db.locations[0];save();queueAll();render();$('bstatus').textContent='Import reușit: '+db.sessions.length+' încărcări.'}
   catch(e){$('bstatus').textContent='Fișierul sau textul nu este un backup valid.'}
 }
 
@@ -353,18 +371,18 @@ $('fab').onclick=openSheet;
 $('scrim').onclick=closeSheet;
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='addloc'){$('newloc').classList.add('show');$('fnewloc').focus();return}loc=b.dataset.l;renderChips()};
-$('fnewlocbtn').onclick=()=>{const n=$('fnewloc').value.trim();if(!n)return;if(!db.locations.includes(n))db.locations.push(n);loc=n;save();$('fnewloc').value='';$('newloc').classList.remove('show');renderChips()};
+$('fnewlocbtn').onclick=()=>{const n=$('fnewloc').value.trim();if(!n)return;if(!db.locations.includes(n))db.locations.push(n),Q('location',n,{name:n});loc=n;save();$('fnewloc').value='';$('newloc').classList.remove('show');renderChips()};
 $('fnewloc').onkeydown=e=>{if(e.key==='Enter')$('fnewlocbtn').click()};
 $('fkwh').oninput=rate;$('fpaid').oninput=rate;
 $('fadd').onclick=addSession;
 $('mprev').onclick=()=>{cur=shift(cur,-1);render()};
 $('mnext').onclick=()=>{cur=shift(cur,1);render()};
 $('chart').onclick=e=>{const b=e.target.closest('button[data-m]');if(b){cur=b.dataset.m;render()}};
-$('list').onclick=e=>{const b=e.target.closest('button.x');if(!b)return;const i=db.sessions.findIndex(s=>String(s.id)===b.dataset.id);if(i<0)return;const[s]=db.sessions.splice(i,1);save();render();toast('Încărcare ștearsă','Anulează',()=>{db.sessions.push(s);save();render();$('toast').classList.remove('show')})};
+$('list').onclick=e=>{const b=e.target.closest('button.x');if(!b)return;const i=db.sessions.findIndex(s=>String(s.id)===b.dataset.id);if(i<0)return;const[s]=db.sessions.splice(i,1);save();Q('session',String(s.id),null,true);render();toast('Încărcare ștearsă','Anulează',()=>{db.sessions.push(s);save();Q('session',String(s.id),s);render();$('toast').classList.remove('show')})};
 ['mstart','mend','dprice','pprice','dref','bref'].forEach(id=>$(id).addEventListener('change',()=>{
   db.months[cur]={start:num($('mstart').value),end:num($('mend').value),dprice:num($('dprice').value),pprice:num($('pprice').value)};
   const dr=num($('dref').value),br=num($('bref').value);db.ref={diesel:isFinite(dr)?dr:5.5,benzina:isFinite(br)?br:7.0};
-  save();render();
+  save();Q('month',cur,db.months[cur]);Q('ref','ref',db.ref);render();
 }));
 document.querySelector('.dock').addEventListener('click',e=>{
   const b=e.target.closest('button[data-go]');if(!b)return;
@@ -396,6 +414,102 @@ $('installx').onclick=()=>{$('install').classList.remove('show');try{localStorag
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 render();
+
+// ---------- Sincronizare cu Cloudflare (Worker + D1) ----------
+const API='https://ev.spam-ndy83.workers.dev';
+const SKEY='ev-sync-v1';
+let S;try{S=JSON.parse(localStorage.getItem(SKEY))}catch(e){}
+S=S&&typeof S==='object'?S:{};S.queue=Array.isArray(S.queue)?S.queue:[];S.cursor=S.cursor||0;
+const saveSync=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
+let busy=false,timer=null,lastErr='';
+
+function Q(kind,id,data,deleted){
+  S.queue=S.queue.filter(x=>!(x.kind===kind&&x.id===id));
+  S.queue.push({kind,id,data:deleted?null:data,deleted:!!deleted,updated_at:Date.now()});
+  saveSync();schedule();
+}
+function queueAll(){
+  db.locations.forEach(n=>Q('location',n,{name:n}));
+  db.sessions.forEach(s=>Q('session',String(s.id),s));
+  Object.entries(db.months).forEach(([m,v])=>Q('month',m,v));
+  Q('ref','ref',db.ref);
+}
+function schedule(ms=800){clearTimeout(timer);if(S.key)timer=setTimeout(syncNow,ms)}
+
+function applyItems(items){
+  const pending=new Set(S.queue.map(x=>x.kind+'|'+x.id));
+  let changed=false;
+  for(const it of items){
+    if(pending.has(it.kind+'|'+it.id))continue;
+    changed=true;
+    if(it.kind==='session'){
+      const i=db.sessions.findIndex(s=>String(s.id)===it.id);
+      if(it.deleted){if(i>=0)db.sessions.splice(i,1)}
+      else if(it.data){const s={id:Number(it.data.id)||it.data.id,date:String(it.data.date),loc:String(it.data.loc),kwh:Number(it.data.kwh),paid:Number(it.data.paid)};if(i>=0)db.sessions[i]=s;else db.sessions.push(s)}
+    }else if(it.kind==='location'){
+      const i=db.locations.indexOf(it.id);
+      if(it.deleted){if(i>=0)db.locations.splice(i,1)}else if(i<0)db.locations.push(it.id);
+    }else if(it.kind==='month'){
+      if(it.deleted||!it.data)delete db.months[it.id];else db.months[it.id]=it.data;
+    }else if(it.kind==='ref'&&it.data){db.ref=it.data}
+  }
+  if(changed){if(!db.locations.length)db.locations=['Stație primărie','PPC'];if(!db.locations.includes(loc))loc=db.locations[0];save();render()}
+}
+
+async function api(path,opt={}){
+  const r=await fetch(API+path,{...opt,headers:{'Authorization':'Bearer '+S.key,'Content-Type':'application/json'}});
+  if(r.status===401)throw Object.assign(new Error('Parolă greșită'),{auth:true});
+  if(!r.ok)throw new Error('Server '+r.status);
+  return r.json();
+}
+
+async function syncNow(){
+  if(!S.key||busy)return;
+  if(!navigator.onLine){status('off');return}
+  busy=true;status('busy');
+  try{
+    while(S.queue.length){
+      const batch=S.queue.slice(0,400);
+      await api('/sync',{method:'POST',body:JSON.stringify({items:batch})});
+      const sent=new Set(batch.map(x=>x.kind+'|'+x.id+'|'+x.updated_at));
+      S.queue=S.queue.filter(x=>!sent.has(x.kind+'|'+x.id+'|'+x.updated_at));saveSync();
+    }
+    let more=true;
+    while(more){
+      const r=await api('/sync?since='+S.cursor);
+      applyItems(r.items);S.cursor=r.cursor;saveSync();more=r.items.length>0&&r.items.length>=1000;
+    }
+    S.last=Date.now();saveSync();lastErr='';status('ok');
+  }catch(e){
+    lastErr=e.message;status(e.auth?'auth':'err');
+    if(e.auth){S.key='';saveSync();renderSync()}
+  }finally{busy=false;if(S.queue.length&&S.key&&!lastErr)schedule(300)}
+}
+
+function status(st){
+  const d=$('sdot');d.className='sdot'+(st==='ok'?' ok':st==='busy'?' busy':(st==='err'||st==='auth')?' err':'');
+  const t=$('sstatus');
+  if(!S.key&&st!=='auth'){t.textContent='Introdu parola ca datele să se salveze în cloud și să apară pe toate dispozitivele.';return}
+  t.textContent=st==='busy'?'Se sincronizează…':st==='ok'?'Sincronizat · '+new Date(S.last).toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'})+(S.queue.length?' · '+S.queue.length+' în așteptare':''):st==='off'?'Offline · '+S.queue.length+' modificări se trimit când revine internetul':st==='auth'?'Parola nu e corectă. Încearcă din nou.':'Eroare: '+lastErr+'. Reîncerc automat.';
+}
+function renderSync(){$('sform').style.display=S.key?'none':'';$('son').style.display=S.key?'flex':'none';status(S.key?'ok':'none')}
+
+$('sconnect').onclick=async()=>{
+  const k=$('skey').value.trim();if(!k)return;
+  S.key=k;S.cursor=0;saveSync();$('skey').value='';
+  queueAll();renderSync();await syncNow();
+  if(S.key)toast('Conectat la cloud');
+};
+$('skey').onkeydown=e=>{if(e.key==='Enter')$('sconnect').click()};
+$('snow').onclick=()=>syncNow();
+$('soff').onclick=()=>{S.key='';saveSync();renderSync();toast('Deconectat. Datele rămân pe telefon.')};
+addEventListener('online',()=>schedule(100));
+addEventListener('offline',()=>status('off'));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')schedule(100)});
+setInterval(()=>{if(document.visibilityState==='visible')schedule(0)},60000);
+
+renderSync();
+if(S.key)schedule(50);
 }
 </script>
 </body>
