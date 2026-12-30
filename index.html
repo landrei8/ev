@@ -27,6 +27,7 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 .glass::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 60% at 0% 0%,rgba(255,255,255,.22),transparent 55%);border-radius:inherit}
 .big{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.02;letter-spacing:-.03em}
 .mute{color:var(--mute)}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -52,8 +53,8 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 .mnav span{padding:0 4px;font-weight:500;text-transform:capitalize;white-space:nowrap;font-size:15px;min-width:76px;text-align:center}
 </style>
 <div class="top"><div class="topin glass">
-  <div class="ttl"><button class="avbtn" id="acctbtn" aria-label="Contul tău"><span class="av" id="avsmall"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span><span class="sdot" id="sdot"></span></button><h1>Încărcări</h1></div>
-  <div class="mnav">
+  <div class="ttl"><button class="avbtn" id="acctbtn" aria-label="Contul tău"><span class="av" id="avsmall"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span><span class="sdot" id="sdot"></span></button><h1 id="ttlname">Încărcări</h1></div>
+  <div class="mnav" id="mnav">
     <button id="mprev" aria-label="Luna anterioară">‹</button>
     <span id="mlabel"></span>
     <button id="mnext" aria-label="Luna următoare">›</button>
@@ -161,19 +162,6 @@ details .body{margin-top:16px;display:grid;gap:12px}
 .pill.pri{background:linear-gradient(180deg,#ffb3c1,#ff7f98);color:#2a0f1c;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 26px rgba(255,111,139,.4)}
 @media(max-width:380px){.grid2{grid-template-columns:minmax(0,1fr)}}
 </style>
-  <section class="card glass" id="s-month">
-    <details id="mdet">
-      <summary><div><h2>Date pentru <span id="mdlabel"></span></h2><div class="mute" style="font-size:14px">Km din trip și prețuri la carburanți</div></div></summary>
-      <div class="body grid2">
-        <label class="fl" style="grid-column:1/-1"><span>Km parcurși în lună (din trip-ul resetat lunar)</span><input id="mkm" inputmode="decimal" placeholder="ex: 1450"></label>
-        <label class="fl"><span>Motorină (lei/l)</span><input id="dprice" inputmode="decimal" placeholder="ex: 7,60"></label>
-        <label class="fl"><span>Benzină (lei/l)</span><input id="pprice" inputmode="decimal" placeholder="ex: 7,40"></label>
-        <label class="fl"><span>Consum motorină (l/100 km)</span><input id="dref" inputmode="decimal"></label>
-        <label class="fl"><span>Consum benzină (l/100 km)</span><input id="bref" inputmode="decimal"></label>
-      </div>
-    </details>
-  </section>
-
   <section class="card glass bk" id="s-backup">
     <details id="bdet">
       <summary><div><h2>Backup</h2><div class="mute" style="font-size:14px">Copie de siguranță într-un fișier</div></div></summary>
@@ -196,6 +184,82 @@ details .body{margin-top:16px;display:grid;gap:12px}
 </main>
 
 <style>
+.yhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.yhead h2{margin:0}
+.yhead .yn{display:flex;align-items:center;gap:2px}
+.yhead .yn button{width:44px;height:44px;border-radius:50%;font-size:22px}
+.yhead .yn span{font-weight:600;min-width:52px;text-align:center}
+.months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mt{position:relative;border-radius:18px;padding:12px 12px 10px;text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);min-height:78px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.mt i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(255,143,163,.05),rgba(255,143,163,.35));pointer-events:none}
+.mt span{position:relative;font-size:13px;color:var(--mute);text-transform:capitalize}
+.mt b{position:relative;font:500 18px/1.1 "Inter Tight",sans-serif}
+.mt small{position:relative;font-size:12px;color:var(--mute)}
+.mt.on{border-color:rgba(255,190,205,.8);background:rgba(255,143,163,.16);box-shadow:0 8px 24px rgba(255,111,139,.25)}
+.mt.now span::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--rose);margin-left:6px;vertical-align:middle}
+.mt.fut{opacity:.4}
+.dhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dhead h2{font:300 clamp(30px,8vw,40px)/1.05 "Inter Tight",sans-serif;letter-spacing:-.02em;margin:0;text-transform:capitalize}
+.vs{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.vs span{border-radius:99px;padding:6px 12px;font-size:13px;font-weight:500;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.vs .up{color:#ffc2cd}.vs .dn{color:#9ff0cd}
+.days{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;align-items:end;height:150px;margin-top:18px}
+.days div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.days i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#ffb3c1,#ff6f8b);min-height:2px}
+.days i.free{background:linear-gradient(180deg,#c3b2dc,#8f7aa8)}
+.days i.z{background:rgba(255,255,255,.08)}
+.days small{font-size:10px;color:var(--mute);height:12px;line-height:12px}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:#ff8fa3}
+.legend b.f{background:#8f7aa8}
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sgrid div{border-radius:18px;padding:12px 14px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.1)}
+.sgrid span{display:block;font-size:13px;color:var(--mute)}
+.sgrid b{display:block;font:300 21px/1.2 "Inter Tight",sans-serif;margin-top:2px}
+.sgrid em{display:block;font-style:normal;font-size:12px;margin-top:2px}
+.sgrid em.up{color:#ffc2cd}.sgrid em.dn{color:#9ff0cd}.sgrid em.eq{color:var(--mute)}
+.locs{display:grid;gap:14px}
+.locs .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:15px}
+.locs .r em{font-style:normal;font-size:13px;color:var(--mute)}
+.locs .t{grid-column:1/-1;height:10px;border-radius:99px;background:rgba(0,0,0,.25);overflow:hidden}
+.locs .t i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8f7aa8,#ff8fa3)}
+@media(min-width:640px){.months{grid-template-columns:repeat(4,minmax(0,1fr))}.sgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="wrap" id="v-cal" hidden>
+  <section class="card glass">
+    <div class="yhead"><h2>Calendar</h2><div class="yn"><button id="yprev" aria-label="Anul anterior">‹</button><span id="ylabel"></span><button id="ynext" aria-label="Anul următor">›</button></div></div>
+    <div class="months" id="months"></div>
+  </section>
+  <section class="card glass">
+    <div class="dhead"><div><div class="mute" style="font-size:14px">Statistici</div><h2 id="dtitle"></h2></div></div>
+    <div class="vs" id="dvs"></div>
+    <div class="days" id="days"></div>
+    <div class="legend"><span><b></b>Plătit</span><span><b class="f"></b>Gratuit</span><span>kWh pe zi</span></div>
+  </section>
+  <section class="card glass">
+    <h2 style="margin-bottom:14px">Detalii</h2>
+    <div class="sgrid" id="sgrid"></div>
+  </section>
+  <section class="card glass">
+    <h2 style="margin-bottom:14px">Pe locații</h2>
+    <div class="locs" id="locs"></div>
+  </section>
+  <section class="card glass" id="s-month">
+    <details id="mdet" open>
+      <summary><div><h2>Date pentru <span id="mdlabel"></span></h2><div class="mute" style="font-size:14px">Km din trip și prețuri la carburanți</div></div></summary>
+      <div class="body grid2">
+        <label class="fl" style="grid-column:1/-1"><span>Km parcurși în lună (din trip-ul resetat lunar)</span><input id="mkm" inputmode="decimal" placeholder="ex: 1450"></label>
+        <label class="fl"><span>Motorină (lei/l)</span><input id="dprice" inputmode="decimal" placeholder="ex: 7,60"></label>
+        <label class="fl"><span>Benzină (lei/l)</span><input id="pprice" inputmode="decimal" placeholder="ex: 7,40"></label>
+        <label class="fl"><span>Consum motorină (l/100 km)</span><input id="dref" inputmode="decimal"></label>
+        <label class="fl"><span>Consum benzină (l/100 km)</span><input id="bref" inputmode="decimal"></label>
+      </div>
+    </details>
+  </section>
+
+</section>
+
+<style>
 .dock{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:4px;padding:8px;border-radius:99px;width:min(420px,calc(100% - 32px));justify-content:space-between}
 .dock button{flex:1;height:52px;border-radius:99px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:500;color:var(--mute)}
 .dock button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -208,7 +272,7 @@ details .body{margin-top:16px;display:grid;gap:12px}
   <button data-go="s-home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Rezumat</button>
   <button data-go="s-list"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Istoric</button>
   <button class="plus" id="fab" aria-label="Încărcare nouă"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-  <button data-go="s-month"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Lună</button>
+  <button data-view="cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
   <button data-go="s-backup"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Backup</button>
 </nav>
 
@@ -286,6 +350,8 @@ details .body{margin-top:16px;display:grid;gap:12px}
 .group .val .sdot{position:static;border:0;width:9px;height:9px;flex:none}
 .group button.row:active{background:rgba(255,255,255,.06)}
 .group button.row svg{width:20px;height:20px;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rowin{flex:1;min-width:0;text-align:right;border:0;background:none;font-size:16px;color:var(--ink);outline:none;height:52px}
+.rowin::placeholder{color:var(--mute)}
 .group .danger{color:#ff9aac;justify-content:center;font-weight:500}
 </style>
 <div id="acctwrap">
@@ -312,6 +378,9 @@ details .body{margin-top:16px;display:grid;gap:12px}
       </ul>
     </div>
     <div id="son" style="display:none">
+      <div class="group">
+        <label class="row"><span>Nume</span><input id="pname" class="rowin" placeholder="Numele tău" maxlength="40" autocomplete="given-name"></label>
+      </div>
       <div class="group">
         <div class="row"><span>Sincronizare</span><span class="val"><span class="sdot" id="sdot2"></span><span id="sstatus"></span></span></div>
         <div class="row"><span>Încărcări salvate</span><span class="val" id="scount"></span></div>
@@ -352,6 +421,7 @@ function normalize(d){
   d.sessions=Array.isArray(d.sessions)?d.sessions:[];
   d.months=d.months||{};
   d.ref=d.ref||{diesel:5.5,benzina:7.0};
+  d.profile=d.profile&&typeof d.profile==='object'?d.profile:{};
   return d;
 }
 db=normalize(db);
@@ -372,6 +442,9 @@ function monthData(k){
 
 function render(){
   const d=monthData(cur);
+  $('ttlname').textContent=db.profile.name||'Încărcări';
+  if(document.activeElement!==$('pname'))$('pname').value=db.profile.name||'';
+  renderCal();
   $('mlabel').textContent=mname(cur,{month:'short',year:'numeric'}).replace('.','');
   $('hmonth').textContent=mname(cur,{month:'long'});
   $('mdlabel').textContent=mname(cur,{month:'long'});
@@ -379,12 +452,12 @@ function render(){
   $('hsave').textContent=isFinite(d.dc)?(d.dc-d.paid>=0?'Ai economisit '+fmt(d.dc-d.paid)+' lei față de motorină':'Cu '+fmt(d.paid-d.dc)+' lei peste motorină'):'';
   const k=[['kWh încărcați',fmt(d.kwh,1)],['Km parcurși',isFinite(d.km)?fmt(d.km,0):'—'],['kWh / 100 km',fmt(d.cons,1)],['Lei / 100 km',fmt(d.per100)]];
   $('kpis').innerHTML=k.map(([a,b])=>`<div class="glass"><span>${a}</span><b>${esc(b)}</b></div>`).join('')+
-    `<div class="glass eq"><span>Echivalent consum motorină</span><b>${isFinite(d.deq)?esc(fmt(d.deq,1))+'<small> l/100 km</small>':'—'}</b><em>${isFinite(d.deq)?'Cât ar consuma o mașină pe motorină ca să coste la fel ca electricitatea ta'+(isFinite(d.peq)?' · benzină: '+esc(fmt(d.peq,1))+' l/100 km':''):'Apare după ce adaugi km și prețul motorinei în „Lună”'}</em></div>`;
+    `<div class="glass eq"><span>Echivalent consum motorină</span><b>${isFinite(d.deq)?esc(fmt(d.deq,1))+'<small> l/100 km</small>':'—'}</b><em>${isFinite(d.deq)?'Cât ar consuma o mașină pe motorină ca să coste la fel ca electricitatea ta'+(isFinite(d.peq)?' · benzină: '+esc(fmt(d.peq,1))+' l/100 km':''):'Apare după ce adaugi km și prețul motorinei în „Calendar”'}</em></div>`;
 
   const rows=[['e','Electric',d.paid,fmt(d.kwh,1)+' kWh'],['d','Motorină',d.dc,isFinite(d.dl)?fmt(d.dl,1)+' l':''],['b','Benzină',d.pc,isFinite(d.pl)?fmt(d.pl,1)+' l':'']];
   const max=Math.max(...rows.map(r=>isFinite(r[2])?r[2]:0),1);
   $('cmp').innerHTML=rows.map(([c,n,v,q])=>`<div class="r ${c}"><span>${n}<em>${esc(q)}</em></span><b>${isFinite(v)?esc(fmt(v))+' lei':'—'}</b><div class="t"><i style="width:${isFinite(v)?Math.max(2,v/max*100):0}%"></i></div></div>`).join('');
-  $('cmpsub').textContent=!isFinite(d.km)?'Adaugă km din trip în „Lună” ca să vezi comparația.':(!isFinite(d.dc)||!isFinite(d.pc))?'Adaugă prețurile la motorină și benzină din „Lună”.':'Aceiași '+fmt(d.km,0)+' km, cu o mașină pe motorină sau benzină.';
+  $('cmpsub').textContent=!isFinite(d.km)?'Adaugă km din trip în „Calendar” ca să vezi comparația.':(!isFinite(d.dc)||!isFinite(d.pc))?'Adaugă prețurile la motorină și benzină din „Calendar”.':'Aceiași '+fmt(d.km,0)+' km, cu o mașină pe motorină sau benzină.';
 
   const ms=[...Array(6)].map((_,i)=>shift(cur,i-5));
   const vals=ms.map(m=>monthData(m).paid),mx=Math.max(...vals,1);
@@ -448,10 +521,11 @@ $('list').onclick=e=>{const b=e.target.closest('button.x');if(!b)return;const i=
   save();Q('month',cur,db.months[cur]);Q('ref','ref',db.ref);render();
 }));
 document.querySelector('.dock').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-go]');if(!b)return;
-  document.querySelectorAll('.dock button[data-go]').forEach(x=>x.classList.toggle('on',x===b));
+  const b=e.target.closest('button[data-go],button[data-view]');if(!b)return;
+  document.querySelectorAll('.dock button[data-go],.dock button[data-view]').forEach(x=>x.classList.toggle('on',x===b));
+  if(b.dataset.view==='cal'){showView('cal');scrollTo({top:0});return}
+  showView('home');
   const t=$(b.dataset.go);
-  if(b.dataset.go==='s-month')$('mdet').open=true;
   if(b.dataset.go==='s-backup')$('bdet').open=true;
   if(b.dataset.go==='s-home')scrollTo({top:0,behavior:'smooth'});else t.scrollIntoView({behavior:'smooth',block:'start'});
 });
@@ -476,6 +550,73 @@ $('installx').onclick=()=>{$('install').classList.remove('show');try{localStorag
 
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
+
+// ---------- Calendar și statistici ----------
+let calYear=Number(cur.slice(0,4));
+function showView(v){
+  $('v-cal').hidden=v!=='cal';
+  document.querySelector('main.wrap').hidden=v==='cal';
+  $('mnav').style.visibility=v==='cal'?'hidden':'';
+  if(v==='cal'){calYear=Number(cur.slice(0,4));renderCal()}
+}
+const pct=(a,b)=>isFinite(a)&&isFinite(b)&&b>0?(a-b)/b*100:NaN;
+function chg(v,{inv=false}={}){ // inv: mai mic e mai bine (cost)
+  if(!isFinite(v))return '';
+  const r=Math.round(v);const cls=r===0?'eq':r>0?'up':'dn';
+  return `<em class="${cls}">${r>0?'+':''}${r}%</em>`;
+}
+function renderCal(){
+  if($('v-cal').hidden)return;
+  const nowKey=today().slice(0,7);
+  $('ylabel').textContent=calYear;
+  const ms=[...Array(12)].map((_,i)=>calYear+'-'+pad(i+1));
+  const md=ms.map(m=>monthData(m)),mx=Math.max(...md.map(x=>x.kwh),1);
+  $('months').innerHTML=ms.map((m,i)=>`<button class="mt${m===cur?' on':''}${m===nowKey?' now':''}${m>nowKey?' fut':''}" data-m="${m}"><i style="height:${md[i].kwh/mx*100}%"></i><span>${esc(mname(m,{month:'short'}).replace('.',''))}</span><b>${md[i].ss.length?esc(fmt(md[i].paid,0))+' lei':'—'}</b><small>${md[i].ss.length?esc(fmt(md[i].kwh,0))+' kWh':''}</small></button>`).join('');
+
+  const d=monthData(cur);
+  const ref=cur===nowKey?shift(nowKey,-1):nowKey, r=monthData(ref);
+  const refName=cur===nowKey?'luna trecută':'luna în curs';
+  $('dtitle').textContent=mname(cur);
+  const pk=pct(d.kwh,r.kwh),pc=pct(d.paid,r.paid);
+  $('dvs').innerHTML=r.ss.length&&d.ss.length?
+    `<span class="${pk>=0?'up':'dn'}">${pk>=0?'+':''}${fmt(pk,0)}% kWh față de ${refName}</span><span class="${pc>=0?'up':'dn'}">${pc>=0?'+':''}${fmt(pc,0)}% cost față de ${refName}</span>`:
+    `<span>${d.ss.length?'Nu am date pentru '+refName+' ca să compar':'Nicio încărcare în luna asta'}</span>`;
+
+  const [y,m]=cur.split('-').map(Number),nd=new Date(y,m,0).getDate();
+  const day=[...Array(nd)].map(()=>({paid:0,free:0}));
+  d.ss.forEach(s=>{const i=Number(s.date.slice(8,10))-1;if(day[i])day[i][s.paid>0?'paid':'free']+=s.kwh});
+  const dm=Math.max(...day.map(x=>x.paid+x.free),1);
+  $('days').innerHTML=day.map((x,i)=>{const t=x.paid+x.free;return `<div title="${i+1}: ${fmt(t,1)} kWh">${t?`<i class="${x.paid>=x.free?'':'free'}" style="height:${t/dm*118}px"></i>`:'<i class="z"></i>'}<small>${[1,5,10,15,20,25,30].includes(i+1)?i+1:''}</small></div>`}).join('');
+
+  const paidS=d.ss.filter(s=>s.paid>0),freeK=d.ss.filter(s=>!(s.paid>0)).reduce((a,s)=>a+s.kwh,0);
+  const paidK=paidS.reduce((a,s)=>a+s.kwh,0);
+  const avgPaid=d.paid/paidK, avgAll=d.paid/d.kwh;
+  const rAvgAll=r.paid/r.kwh;
+  const st=[
+    ['Încărcări',d.ss.length,chg(pct(d.ss.length,r.ss.length))],
+    ['kWh încărcați',fmt(d.kwh,1),chg(pk)],
+    ['Cost total',fmt(d.paid)+' lei',chg(pc,{inv:true})],
+    ['Preț mediu (doar plătite)',isFinite(avgPaid)?fmt(avgPaid)+' lei/kWh':'—',''],
+    ['Preț mediu (cu gratuite)',isFinite(avgAll)?fmt(avgAll)+' lei/kWh':'—',chg(pct(avgAll,rAvgAll),{inv:true})],
+    ['kWh gratuiți',fmt(freeK,1)+(d.kwh?' · '+fmt(freeK/d.kwh*100,0)+'%':''),''],
+    ['Medie pe încărcare',d.ss.length?fmt(d.kwh/d.ss.length,1)+' kWh':'—',''],
+    ['Km parcurși',isFinite(d.km)?fmt(d.km,0):'—',chg(pct(d.km,r.km))],
+    ['Consum',isFinite(d.cons)?fmt(d.cons,1)+' kWh/100 km':'—',chg(pct(d.cons,r.cons),{inv:true})],
+    ['Cost pe 100 km',isFinite(d.per100)?fmt(d.per100)+' lei':'—',chg(pct(d.per100,r.per100),{inv:true})],
+    ['Echivalent motorină',isFinite(d.deq)?fmt(d.deq,1)+' l/100 km':'—',''],
+    ['Economie vs. motorină',isFinite(d.dc)?fmt(d.dc-d.paid)+' lei':'—','']
+  ];
+  $('sgrid').innerHTML=st.map(([a,b,c])=>`<div><span>${a}</span><b>${esc(b)}</b>${c}</div>`).join('');
+
+  const g={};d.ss.forEach(s=>{const o=g[s.loc]||(g[s.loc]={kwh:0,paid:0,n:0});o.kwh+=s.kwh;o.paid+=s.paid;o.n++});
+  const L=Object.entries(g).sort((a,b)=>b[1].kwh-a[1].kwh),lm=Math.max(...L.map(x=>x[1].kwh),1);
+  $('locs').innerHTML=L.length?L.map(([n,o])=>`<div class="r"><span>${esc(n)} <em>· ${o.n} încărcări</em></span><b>${esc(fmt(o.kwh,1))} kWh · ${o.paid?esc(fmt(o.paid))+' lei':'gratuit'}</b><div class="t"><i style="width:${o.kwh/lm*100}%"></i></div></div>`).join(''):'<span class="mute">Nicio încărcare în luna asta.</span>';
+}
+$('months').onclick=e=>{const b=e.target.closest('button[data-m]');if(b){cur=b.dataset.m;render()}};
+$('yprev').onclick=()=>{calYear--;renderCal()};
+$('ynext').onclick=()=>{calYear++;renderCal()};
+$('pname').addEventListener('change',()=>{db.profile={name:$('pname').value.trim()};save();Q('profile','me',db.profile);render()});
+
 render();
 
 // ---------- Sincronizare cu Cloudflare (Worker + D1) ----------
@@ -496,6 +637,7 @@ function queueAll(){
   db.sessions.forEach(s=>Q('session',String(s.id),s));
   Object.entries(db.months).forEach(([m,v])=>Q('month',m,v));
   Q('ref','ref',db.ref);
+  if(db.profile.name)Q('profile','me',db.profile);
 }
 function schedule(ms=800){clearTimeout(timer);if(S.key)timer=setTimeout(syncNow,ms)}
 
@@ -515,6 +657,7 @@ function applyItems(items){
     }else if(it.kind==='month'){
       if(it.deleted||!it.data)delete db.months[it.id];else db.months[it.id]=it.data;
     }else if(it.kind==='ref'&&it.data){db.ref=it.data}
+    else if(it.kind==='profile'&&it.data){db.profile=it.data}
   }
   if(changed){if(!db.locations.length)db.locations=['Stație primărie','PPC'];if(!db.locations.includes(loc))loc=db.locations[0];save();render()}
 }

@@ -5,7 +5,7 @@
 // Protejat cu parola APP_KEY (secret în Cloudflare), trimisă ca "Authorization: Bearer <parola>".
 
 const ALLOWED_ORIGINS = ['https://landrei8.github.io'];
-const KINDS = new Set(['session', 'location', 'month', 'ref']);
+const KINDS = new Set(['session', 'location', 'month', 'ref', 'profile']);
 const MAX_ITEMS = 500;
 const MAX_DATA = 10_000;
 
