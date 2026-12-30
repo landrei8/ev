@@ -75,6 +75,10 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 .kpis div{border-radius:22px;padding:14px 16px}
 .kpis b{display:block;font:300 clamp(26px,7vw,34px)/1.1 "Inter Tight",sans-serif;letter-spacing:-.02em;margin-top:2px}
 .kpis span{font-size:13px;color:var(--mute)}
+.kpis .eq{grid-column:1/-1;background:linear-gradient(140deg,rgba(255,143,163,.28),rgba(143,122,168,.14) 60%,rgba(255,255,255,.06));border-color:rgba(255,170,190,.35)}
+.kpis .eq b{font-size:clamp(34px,10vw,46px)}
+.kpis .eq b small{font-size:.42em;color:var(--mute);letter-spacing:0}
+.kpis .eq em{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-top:4px}
 @media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .install{display:none;border-radius:22px;padding:14px 16px;font-size:14px;align-items:center;gap:12px}
 .install.show{display:flex}
@@ -256,36 +260,64 @@ details .body{margin-top:16px;display:grid;gap:12px}
 </div>
 
 <style>
-.ahead{display:flex;align-items:center;gap:14px;margin:4px 0 20px}
-.ahead .av{width:56px;height:56px;flex:none}
-.ahead .av svg{width:30px;height:30px}
-.ahead h3{margin:0 0 2px}
-.ahead .x{margin-left:auto;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);font-size:20px;flex:none}
-.astat{display:flex;align-items:center;gap:10px;border-radius:18px;padding:14px 16px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.12);margin-bottom:14px;font-size:15px}
-.astat .sdot{position:static;flex:none;border:0}
-.awide{width:100%;justify-content:center;height:52px;margin-top:12px}
-.ahint{font-size:13px;margin:12px 4px 0}
+.acct{padding-top:10px}
+.acct .x{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);font-size:20px;z-index:2}
+.ahero{text-align:center;padding:6px 0 22px}
+.av.xl{width:88px;height:88px;margin:0 auto 14px;box-shadow:0 0 0 7px rgba(255,255,255,.06),0 16px 44px rgba(10,4,16,.45)}
+.av.xl svg{width:44px;height:44px;stroke-width:1.6}
+.av.xl.on{box-shadow:0 0 0 7px rgba(255,143,163,.16),0 16px 44px rgba(255,111,139,.45)}
+.ahero h3{font:600 24px/1.2 Inter,sans-serif;margin:0 0 4px}
+.ahero p{margin:0;font-size:15px;color:var(--mute)}
+.field{display:flex;align-items:center;gap:10px;height:56px;padding:0 6px 0 16px;border-radius:18px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
+.field:focus-within{border-color:var(--rose)}
+.field>svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.field input{flex:1;height:100%;border:0;background:none;font-size:17px;outline:none}
+.eye{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+.eye svg{width:20px;height:20px;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.awide{width:100%;justify-content:center;height:54px;margin-top:12px;font-size:16px}
+.perks{list-style:none;margin:22px 0 4px;padding:0;display:grid;gap:14px}
+.perks li{display:flex;align-items:center;gap:14px;font-size:15px}
+.perks i{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.perks svg{width:18px;height:18px;fill:none;stroke:#ffc2cd;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.group{border-radius:20px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.12);overflow:hidden;margin-bottom:12px}
+.group .row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:0 18px;font-size:16px;width:100%;text-align:left}
+.group .row+.row{border-top:1px solid rgba(255,255,255,.08)}
+.group .val{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:15px;text-align:right}
+.group .val .sdot{position:static;border:0;width:9px;height:9px;flex:none}
+.group button.row:active{background:rgba(255,255,255,.06)}
+.group button.row svg{width:20px;height:20px;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.group .danger{color:#ff9aac;justify-content:center;font-weight:500}
 </style>
 <div id="acctwrap">
   <div class="scrim" id="acctscrim"></div>
-  <div class="sheet glass" id="acctsheet" role="dialog" aria-modal="true" aria-labelledby="accttitle">
+  <div class="sheet glass acct" id="acctsheet" role="dialog" aria-modal="true" aria-labelledby="accttitle">
     <div class="grabzone"><div class="grab"></div></div>
-    <div class="ahead">
-      <span class="av" id="avbig"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span>
-      <div><h3 id="accttitle">Contul tău</h3><div class="mute" id="asub" style="font-size:14px"></div></div>
-      <button class="x" id="acctclose" aria-label="Închide">×</button>
+    <button class="x" id="acctclose" aria-label="Închide">×</button>
+    <div class="ahero">
+      <span class="av xl" id="avbig"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span>
+      <h3 id="accttitle">Contul tău</h3>
+      <p id="asub"></p>
     </div>
     <div id="sform">
-      <label class="fl"><span>Parola</span><input id="skey" type="password" autocomplete="current-password" placeholder="Parola contului"></label>
+      <div class="field">
+        <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <input id="skey" type="password" autocomplete="current-password" placeholder="Parola" aria-label="Parola">
+        <button class="eye" id="seye" aria-label="Arată parola"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
       <button class="pill pri awide" id="sconnect">Conectează-te</button>
-      <p class="ahint mute">Te conectezi o singură dată pe fiecare dispozitiv. Încărcările se salvează în cloud și apar peste tot.</p>
+      <ul class="perks">
+        <li><i><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/></svg></i>Încărcările se salvează în cloud</li>
+        <li><i><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></i>Aceleași date pe telefon și pe laptop</li>
+        <li><i><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></i>Merge și fără internet, trimite datele mai târziu</li>
+      </ul>
     </div>
     <div id="son" style="display:none">
-      <div class="astat"><span class="sdot" id="sdot2"></span><span id="sstatus"></span></div>
-      <div class="btns">
-        <button class="pill g" id="snow" style="flex:1;justify-content:center">Sincronizează acum</button>
-        <button class="pill g" id="soff" style="flex:1;justify-content:center">Deconectează-te</button>
+      <div class="group">
+        <div class="row"><span>Sincronizare</span><span class="val"><span class="sdot" id="sdot2"></span><span id="sstatus"></span></span></div>
+        <div class="row"><span>Încărcări salvate</span><span class="val" id="scount"></span></div>
+        <button class="row" id="snow"><span>Sincronizează acum</span><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4"/></svg></button>
       </div>
+      <div class="group"><button class="row danger" id="soff">Deconectează-te</button></div>
     </div>
   </div>
 </div>
@@ -335,7 +367,7 @@ function monthData(k){
   const mo=db.months[k]||{};
   const km=mo.km>0?mo.km:(mo.end>mo.start)?mo.end-mo.start:NaN;
   const dl=km*db.ref.diesel/100,pl=km*db.ref.benzina/100;
-  return{ss,kwh,paid,mo,km,cons:kwh/km*100,per100:paid/km*100,dl,pl,dc:dl*mo.dprice,pc:pl*mo.pprice};
+  return{ss,kwh,paid,mo,km,cons:kwh/km*100,per100:paid/km*100,deq:paid/km*100/mo.dprice,peq:paid/km*100/mo.pprice,dl,pl,dc:dl*mo.dprice,pc:pl*mo.pprice};
 }
 
 function render(){
@@ -346,7 +378,8 @@ function render(){
   $('hcost').innerHTML=esc(fmt(d.paid))+'<small>lei</small>';
   $('hsave').textContent=isFinite(d.dc)?(d.dc-d.paid>=0?'Ai economisit '+fmt(d.dc-d.paid)+' lei față de motorină':'Cu '+fmt(d.paid-d.dc)+' lei peste motorină'):'';
   const k=[['kWh încărcați',fmt(d.kwh,1)],['Km parcurși',isFinite(d.km)?fmt(d.km,0):'—'],['kWh / 100 km',fmt(d.cons,1)],['Lei / 100 km',fmt(d.per100)]];
-  $('kpis').innerHTML=k.map(([a,b])=>`<div class="glass"><span>${a}</span><b>${esc(b)}</b></div>`).join('');
+  $('kpis').innerHTML=k.map(([a,b])=>`<div class="glass"><span>${a}</span><b>${esc(b)}</b></div>`).join('')+
+    `<div class="glass eq"><span>Echivalent consum motorină</span><b>${isFinite(d.deq)?esc(fmt(d.deq,1))+'<small> l/100 km</small>':'—'}</b><em>${isFinite(d.deq)?'Cât ar consuma o mașină pe motorină ca să coste la fel ca electricitatea ta'+(isFinite(d.peq)?' · benzină: '+esc(fmt(d.peq,1))+' l/100 km':''):'Apare după ce adaugi km și prețul motorinei în „Lună”'}</em></div>`;
 
   const rows=[['e','Electric',d.paid,fmt(d.kwh,1)+' kWh'],['d','Motorină',d.dc,isFinite(d.dl)?fmt(d.dl,1)+' l':''],['b','Benzină',d.pc,isFinite(d.pl)?fmt(d.pl,1)+' l':'']];
   const max=Math.max(...rows.map(r=>isFinite(r[2])?r[2]:0),1);
@@ -521,12 +554,13 @@ function status(st){
   const cls='sdot'+(st==='ok'?' ok':st==='busy'?' busy':(st==='err'||st==='auth')?' err':'');
   $('sdot').className=cls;$('sdot2').className=cls;
   $('avsmall').classList.toggle('on',!!S.key);$('avbig').classList.toggle('on',!!S.key);
-  $('asub').textContent=S.key?'Conectat':st==='auth'?'Parola nu e corectă':'Neconectat · datele stau doar pe acest dispozitiv';
+  $('asub').textContent=S.key?'Conectat · datele tale sunt în cloud':st==='auth'?'Parola nu e corectă. Încearcă din nou.':'Conectează-te ca să-ți păstrezi încărcările în cloud';
+  $('scount').textContent=db.sessions.length+(S.queue.length?' · '+S.queue.length+' de trimis':'');
   const t=$('sstatus');
   if(!S.key)return;
-  t.textContent=st==='busy'?'Se sincronizează…':st==='ok'?'Sincronizat · '+new Date(S.last).toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'})+(S.queue.length?' · '+S.queue.length+' în așteptare':''):st==='off'?'Offline · '+S.queue.length+' modificări se trimit când revine internetul':st==='auth'?'Parola nu e corectă. Încearcă din nou.':'Eroare: '+lastErr+'. Reîncerc automat.';
+  t.textContent=st==='busy'?'Se sincronizează…':st==='ok'?(S.last?'Azi, '+new Date(S.last).toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'}):'Activă'):st==='off'?'Offline':'Eroare, reîncerc';
 }
-function renderSync(){$('sform').style.display=S.key?'none':'';$('son').style.display=S.key?'flex':'none';status(S.key?'ok':'none')}
+function renderSync(){$('sform').style.display=S.key?'none':'';$('son').style.display=S.key?'block':'none';status(S.key?'ok':'none')}
 
 $('sconnect').onclick=async()=>{
   const k=$('skey').value.trim();if(!k)return;
@@ -536,6 +570,7 @@ $('sconnect').onclick=async()=>{
 };
 $('skey').onkeydown=e=>{if(e.key==='Enter')$('sconnect').click()};
 $('snow').onclick=()=>syncNow();
+$('seye').onclick=()=>{const i=$('skey');i.type=i.type==='password'?'text':'password';i.focus()};
 $('soff').onclick=()=>{S.key='';saveSync();renderSync();toast('Deconectat. Datele rămân pe telefon.')};
 addEventListener('online',()=>schedule(100));
 addEventListener('offline',()=>status('off'));
