@@ -416,7 +416,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 render();
 
 // ---------- Sincronizare cu Cloudflare (Worker + D1) ----------
-const API='https://ev.spam-ndy83.workers.dev';
+const API='https://ev-api.spam-ndy83.workers.dev';
 const SKEY='ev-sync-v1';
 let S;try{S=JSON.parse(localStorage.getItem(SKEY))}catch(e){}
 S=S&&typeof S==='object'?S:{};S.queue=Array.isArray(S.queue)?S.queue:[];S.cursor=S.cursor||0;
