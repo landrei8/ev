@@ -36,7 +36,12 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 .top{position:sticky;top:0;z-index:6;padding:calc(env(safe-area-inset-top) + 10px) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
 .topin{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:24px;padding:8px 8px 8px 18px}
 .topin h1{font:600 17px/1.2 Inter,sans-serif;margin:0;white-space:nowrap}
-.sdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);margin-left:6px;vertical-align:middle;transition:background .3s}
+.avbtn{position:relative;width:44px;height:44px;margin-left:4px;display:grid;place-items:center;border-radius:50%}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,rgba(255,255,255,.22),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.av svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round}
+.av.on{background:linear-gradient(180deg,#ffb3c1,#ff6f8b);border-color:rgba(255,255,255,.55)}
+.av.on svg{stroke:#2a0f1c}
+.sdot{position:absolute;right:3px;bottom:3px;width:12px;height:12px;border-radius:50%;background:rgba(160,150,170,.9);border:2px solid #2a1830;transition:background .3s}
 .sdot.ok{background:#7ee2b8;box-shadow:0 0 10px rgba(126,226,184,.7)}
 .sdot.busy{background:#ffd27a}
 .sdot.err{background:var(--rose)}
@@ -46,11 +51,12 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 .mnav span{padding:0 4px;font-weight:500;text-transform:capitalize;white-space:nowrap;font-size:15px;min-width:76px;text-align:center}
 </style>
 <div class="top"><div class="topin glass">
-  <h1>Încărcări <span class="sdot" id="sdot" title="Sincronizare"></span></h1>
+  <h1>Încărcări</h1>
   <div class="mnav">
     <button id="mprev" aria-label="Luna anterioară">‹</button>
     <span id="mlabel"></span>
     <button id="mnext" aria-label="Luna următoare">›</button>
+    <button class="avbtn" id="acctbtn" aria-label="Contul tău"><span class="av" id="avsmall"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span><span class="sdot" id="sdot"></span></button>
   </div>
 </div></div>
 
@@ -153,29 +159,15 @@ details .body{margin-top:16px;display:grid;gap:12px}
 </style>
   <section class="card glass" id="s-month">
     <details id="mdet">
-      <summary><div><h2>Date pentru <span id="mdlabel"></span></h2><div class="mute" style="font-size:14px">Kilometraj de la bord și prețuri la carburanți</div></div></summary>
+      <summary><div><h2>Date pentru <span id="mdlabel"></span></h2><div class="mute" style="font-size:14px">Km din trip și prețuri la carburanți</div></div></summary>
       <div class="body grid2">
-        <label class="fl"><span>Km început de lună</span><input id="mstart" inputmode="numeric" placeholder="ex: 48200"></label>
-        <label class="fl"><span>Km sfârșit de lună</span><input id="mend" inputmode="numeric" placeholder="ex: 49650"></label>
+        <label class="fl" style="grid-column:1/-1"><span>Km parcurși în lună (din trip-ul resetat lunar)</span><input id="mkm" inputmode="decimal" placeholder="ex: 1450"></label>
         <label class="fl"><span>Motorină (lei/l)</span><input id="dprice" inputmode="decimal" placeholder="ex: 7,60"></label>
         <label class="fl"><span>Benzină (lei/l)</span><input id="pprice" inputmode="decimal" placeholder="ex: 7,40"></label>
         <label class="fl"><span>Consum motorină (l/100 km)</span><input id="dref" inputmode="decimal"></label>
         <label class="fl"><span>Consum benzină (l/100 km)</span><input id="bref" inputmode="decimal"></label>
       </div>
     </details>
-  </section>
-
-  <section class="card glass" id="s-sync">
-    <h2>Sincronizare</h2>
-    <p class="sub mute" id="sstatus" style="margin-bottom:14px">Datele se salvează în cloud și apar pe toate dispozitivele.</p>
-    <div id="sform" class="srow">
-      <label class="fl"><span>Parola aplicației (APP_KEY)</span><input id="skey" type="password" autocomplete="current-password" placeholder="Parola din GitHub"></label>
-      <button class="pill pri" id="sconnect" style="height:52px">Conectează</button>
-    </div>
-    <div id="son" class="btns" style="display:none">
-      <button class="pill g" id="snow">Sincronizează acum</button>
-      <button class="pill g" id="soff">Deconectează</button>
-    </div>
   </section>
 
   <section class="card glass bk" id="s-backup">
@@ -264,6 +256,41 @@ details .body{margin-top:16px;display:grid;gap:12px}
 </div>
 
 <style>
+.ahead{display:flex;align-items:center;gap:14px;margin:4px 0 20px}
+.ahead .av{width:56px;height:56px;flex:none}
+.ahead .av svg{width:30px;height:30px}
+.ahead h3{margin:0 0 2px}
+.ahead .x{margin-left:auto;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);font-size:20px;flex:none}
+.astat{display:flex;align-items:center;gap:10px;border-radius:18px;padding:14px 16px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.12);margin-bottom:14px;font-size:15px}
+.astat .sdot{position:static;flex:none;border:0}
+.awide{width:100%;justify-content:center;height:52px;margin-top:12px}
+.ahint{font-size:13px;margin:12px 4px 0}
+</style>
+<div id="acctwrap">
+  <div class="scrim" id="acctscrim"></div>
+  <div class="sheet glass" id="acctsheet" role="dialog" aria-modal="true" aria-labelledby="accttitle">
+    <div class="grabzone"><div class="grab"></div></div>
+    <div class="ahead">
+      <span class="av" id="avbig"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span>
+      <div><h3 id="accttitle">Contul tău</h3><div class="mute" id="asub" style="font-size:14px"></div></div>
+      <button class="x" id="acctclose" aria-label="Închide">×</button>
+    </div>
+    <div id="sform">
+      <label class="fl"><span>Parola</span><input id="skey" type="password" autocomplete="current-password" placeholder="Parola contului"></label>
+      <button class="pill pri awide" id="sconnect">Conectează-te</button>
+      <p class="ahint mute">Te conectezi o singură dată pe fiecare dispozitiv. Încărcările se salvează în cloud și apar peste tot.</p>
+    </div>
+    <div id="son" style="display:none">
+      <div class="astat"><span class="sdot" id="sdot2"></span><span id="sstatus"></span></div>
+      <div class="btns">
+        <button class="pill g" id="snow" style="flex:1;justify-content:center">Sincronizează acum</button>
+        <button class="pill g" id="soff" style="flex:1;justify-content:center">Deconectează-te</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translate(-50%,16px);border-radius:99px;padding:8px 8px 8px 18px;display:flex;align-items:center;gap:12px;font-weight:500;font-size:15px;opacity:0;pointer-events:none;transition:.3s;z-index:10;white-space:nowrap;max-width:calc(100% - 32px)}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{height:38px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.9);color:#2a0f1c;font-weight:600}
@@ -306,7 +333,7 @@ function monthData(k){
   const ss=db.sessions.filter(s=>s.date.startsWith(k));
   const kwh=ss.reduce((a,s)=>a+s.kwh,0),paid=ss.reduce((a,s)=>a+s.paid,0);
   const mo=db.months[k]||{};
-  const km=(mo.end>mo.start)?mo.end-mo.start:NaN;
+  const km=mo.km>0?mo.km:(mo.end>mo.start)?mo.end-mo.start:NaN;
   const dl=km*db.ref.diesel/100,pl=km*db.ref.benzina/100;
   return{ss,kwh,paid,mo,km,cons:kwh/km*100,per100:paid/km*100,dl,pl,dc:dl*mo.dprice,pc:pl*mo.pprice};
 }
@@ -324,7 +351,7 @@ function render(){
   const rows=[['e','Electric',d.paid,fmt(d.kwh,1)+' kWh'],['d','Motorină',d.dc,isFinite(d.dl)?fmt(d.dl,1)+' l':''],['b','Benzină',d.pc,isFinite(d.pl)?fmt(d.pl,1)+' l':'']];
   const max=Math.max(...rows.map(r=>isFinite(r[2])?r[2]:0),1);
   $('cmp').innerHTML=rows.map(([c,n,v,q])=>`<div class="r ${c}"><span>${n}<em>${esc(q)}</em></span><b>${isFinite(v)?esc(fmt(v))+' lei':'—'}</b><div class="t"><i style="width:${isFinite(v)?Math.max(2,v/max*100):0}%"></i></div></div>`).join('');
-  $('cmpsub').textContent=!isFinite(d.km)?'Adaugă kilometrajul din „Lună” ca să vezi comparația.':(!isFinite(d.dc)||!isFinite(d.pc))?'Adaugă prețurile la motorină și benzină din „Lună”.':'Aceiași '+fmt(d.km,0)+' km, cu o mașină pe motorină sau benzină.';
+  $('cmpsub').textContent=!isFinite(d.km)?'Adaugă km din trip în „Lună” ca să vezi comparația.':(!isFinite(d.dc)||!isFinite(d.pc))?'Adaugă prețurile la motorină și benzină din „Lună”.':'Aceiași '+fmt(d.km,0)+' km, cu o mașină pe motorină sau benzină.';
 
   const ms=[...Array(6)].map((_,i)=>shift(cur,i-5));
   const vals=ms.map(m=>monthData(m).paid),mx=Math.max(...vals,1);
@@ -334,7 +361,7 @@ function render(){
   $('list').innerHTML=list.length?list.map(s=>`<div class="it"><div class="dot"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></div><div><div class="n">${esc(s.loc)}</div><div class="d">${esc(dname(s.date))} · ${esc(fmt(s.kwh,1))} kWh</div></div><div class="p">${s.paid?esc(fmt(s.paid))+' lei':'Gratuit'}<small>${s.paid&&s.kwh?esc(fmt(s.paid/s.kwh))+' lei/kWh':''}</small></div><button class="x" data-id="${esc(s.id)}" aria-label="Șterge">×</button></div>`).join(''):`<div class="empty"><b>Nicio încărcare în ${esc(mname(cur,{month:'long'}))}</b><span class="mute">Apasă + ca s-o adaugi pe prima.</span></div>`;
 
   const mo=d.mo;
-  $('mstart').value=isFinite(mo.start)?mo.start:'';$('mend').value=isFinite(mo.end)?mo.end:'';
+  $('mkm').value=dec(d.km);
   $('dprice').value=dec(mo.dprice);$('pprice').value=dec(mo.pprice);
   $('dref').value=dec(db.ref.diesel);$('bref').value=dec(db.ref.benzina);
 }
@@ -369,7 +396,10 @@ $('grabzone').addEventListener('pointerup',e=>{const dy=e.clientY-y0;y0=null;$('
 
 $('fab').onclick=openSheet;
 $('scrim').onclick=closeSheet;
-addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+function openAcct(){$('acctwrap').classList.add('open');document.body.classList.add('lock')}
+function closeAcct(){$('acctwrap').classList.remove('open');if(!$('sheetwrap').classList.contains('open'))document.body.classList.remove('lock')}
+$('acctbtn').onclick=openAcct;$('acctscrim').onclick=closeAcct;$('acctclose').onclick=closeAcct;
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeAcct()}});
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='addloc'){$('newloc').classList.add('show');$('fnewloc').focus();return}loc=b.dataset.l;renderChips()};
 $('fnewlocbtn').onclick=()=>{const n=$('fnewloc').value.trim();if(!n)return;if(!db.locations.includes(n))db.locations.push(n),Q('location',n,{name:n});loc=n;save();$('fnewloc').value='';$('newloc').classList.remove('show');renderChips()};
 $('fnewloc').onkeydown=e=>{if(e.key==='Enter')$('fnewlocbtn').click()};
@@ -379,8 +409,8 @@ $('mprev').onclick=()=>{cur=shift(cur,-1);render()};
 $('mnext').onclick=()=>{cur=shift(cur,1);render()};
 $('chart').onclick=e=>{const b=e.target.closest('button[data-m]');if(b){cur=b.dataset.m;render()}};
 $('list').onclick=e=>{const b=e.target.closest('button.x');if(!b)return;const i=db.sessions.findIndex(s=>String(s.id)===b.dataset.id);if(i<0)return;const[s]=db.sessions.splice(i,1);save();Q('session',String(s.id),null,true);render();toast('Încărcare ștearsă','Anulează',()=>{db.sessions.push(s);save();Q('session',String(s.id),s);render();$('toast').classList.remove('show')})};
-['mstart','mend','dprice','pprice','dref','bref'].forEach(id=>$(id).addEventListener('change',()=>{
-  db.months[cur]={start:num($('mstart').value),end:num($('mend').value),dprice:num($('dprice').value),pprice:num($('pprice').value)};
+['mkm','dprice','pprice','dref','bref'].forEach(id=>$(id).addEventListener('change',()=>{
+  db.months[cur]={km:num($('mkm').value),dprice:num($('dprice').value),pprice:num($('pprice').value)};
   const dr=num($('dref').value),br=num($('bref').value);db.ref={diesel:isFinite(dr)?dr:5.5,benzina:isFinite(br)?br:7.0};
   save();Q('month',cur,db.months[cur]);Q('ref','ref',db.ref);render();
 }));
@@ -488,9 +518,12 @@ async function syncNow(){
 }
 
 function status(st){
-  const d=$('sdot');d.className='sdot'+(st==='ok'?' ok':st==='busy'?' busy':(st==='err'||st==='auth')?' err':'');
+  const cls='sdot'+(st==='ok'?' ok':st==='busy'?' busy':(st==='err'||st==='auth')?' err':'');
+  $('sdot').className=cls;$('sdot2').className=cls;
+  $('avsmall').classList.toggle('on',!!S.key);$('avbig').classList.toggle('on',!!S.key);
+  $('asub').textContent=S.key?'Conectat':st==='auth'?'Parola nu e corectă':'Neconectat · datele stau doar pe acest dispozitiv';
   const t=$('sstatus');
-  if(!S.key&&st!=='auth'){t.textContent='Introdu parola ca datele să se salveze în cloud și să apară pe toate dispozitivele.';return}
+  if(!S.key)return;
   t.textContent=st==='busy'?'Se sincronizează…':st==='ok'?'Sincronizat · '+new Date(S.last).toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'})+(S.queue.length?' · '+S.queue.length+' în așteptare':''):st==='off'?'Offline · '+S.queue.length+' modificări se trimit când revine internetul':st==='auth'?'Parola nu e corectă. Încearcă din nou.':'Eroare: '+lastErr+'. Reîncerc automat.';
 }
 function renderSync(){$('sform').style.display=S.key?'none':'';$('son').style.display=S.key?'flex':'none';status(S.key?'ok':'none')}
@@ -499,7 +532,7 @@ $('sconnect').onclick=async()=>{
   const k=$('skey').value.trim();if(!k)return;
   S.key=k;S.cursor=0;saveSync();$('skey').value='';
   queueAll();renderSync();await syncNow();
-  if(S.key)toast('Conectat la cloud');
+  if(S.key){toast('Conectat');setTimeout(closeAcct,600)}
 };
 $('skey').onkeydown=e=>{if(e.key==='Enter')$('sconnect').click()};
 $('snow').onclick=()=>syncNow();
