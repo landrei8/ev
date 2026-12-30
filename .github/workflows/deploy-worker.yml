@@ -1,0 +1,60 @@
+name: Deploy Worker
+
+on:
+  push:
+    branches: [main]
+    paths: ['worker/**', '.github/workflows/deploy-worker.yml']
+  workflow_dispatch:
+
+concurrency: deploy-worker
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install wrangler
+        run: npm install -g wrangler@4
+
+      - name: Check secrets
+        env:
+          APP_KEY: ${{ secrets.APP_KEY }}
+        run: |
+          for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID APP_KEY; do
+            if [ -z "${!v}" ]; then echo "::error::Lipsește secretul $v din Settings → Secrets and variables → Actions"; exit 1; fi
+          done
+
+      - name: Create D1 database if missing
+        run: |
+          get_id() { wrangler d1 list --json | jq -r '.[] | select(.name=="ev-db") | .uuid'; }
+          ID=$(get_id)
+          if [ -z "$ID" ]; then wrangler d1 create ev-db; ID=$(get_id); fi
+          if [ -z "$ID" ]; then echo "::error::Nu am putut crea baza de date ev-db"; exit 1; fi
+          sed -i "s/__D1_ID__/$ID/" wrangler.toml
+
+      - name: Apply schema
+        run: wrangler d1 execute ev-db --remote --file=schema.sql
+
+      - name: Deploy
+        run: wrangler deploy 2>&1 | tee deploy.log
+
+      - name: Set APP_KEY secret
+        env:
+          APP_KEY: ${{ secrets.APP_KEY }}
+        run: printf '%s' "$APP_KEY" | wrangler secret put APP_KEY
+
+      - name: Summary
+        run: |
+          URL=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          echo "Worker URL: $URL" >> "$GITHUB_STEP_SUMMARY"
