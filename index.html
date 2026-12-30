@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a0f1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Încărcări">
+<title>Jurnal încărcări EV</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--ink:#fff;--mute:rgba(255,255,255,.66);--line:rgba(255,255,255,.14);--rose:#ff8fa3;--dusk:#8f7aa8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:-10%;z-index:-1;background:radial-gradient(40% 35% at 12% 8%,rgba(255,143,163,.55),transparent 70%),radial-gradient(45% 40% at 92% 28%,rgba(143,122,168,.6),transparent 70%),radial-gradient(50% 45% at 25% 85%,rgba(110,52,160,.55),transparent 70%),radial-gradient(35% 30% at 85% 90%,rgba(255,143,163,.3),transparent 70%),var(--bg)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.glass{position:relative;overflow:hidden;background:linear-gradient(140deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 45%,rgba(255,255,255,.08));-webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 1px rgba(255,255,255,.06),0 14px 40px rgba(10,4,16,.35)}
+.glass::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 60% at 0% 0%,rgba(255,255,255,.22),transparent 55%);border-radius:inherit}
+.big{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.02;letter-spacing:-.03em}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:6;padding:calc(env(safe-area-inset-top) + 10px) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+.topin{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:24px;padding:8px 8px 8px 18px}
+.topin h1{font:600 17px/1.2 Inter,sans-serif;margin:0;white-space:nowrap}
+.mnav{display:flex;align-items:center;gap:2px}
+.mnav button{width:44px;height:44px;border-radius:50%;font-size:22px;line-height:1}
+.mnav button:active{background:var(--line)}
+.mnav span{padding:0 4px;font-weight:500;text-transform:capitalize;white-space:nowrap;font-size:15px;min-width:76px;text-align:center}
+</style>
+<div class="top"><div class="topin glass">
+  <h1>Încărcări</h1>
+  <div class="mnav">
+    <button id="mprev" aria-label="Luna anterioară">‹</button>
+    <span id="mlabel"></span>
+    <button id="mnext" aria-label="Luna următoare">›</button>
+  </div>
+</div></div>
+
+<style>
+.wrap{max-width:720px;margin:0 auto;padding:6px max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 130px) max(16px,env(safe-area-inset-left));display:grid;gap:14px}
+.card{border-radius:28px;padding:20px}
+.card h2{font:600 17px/1.3 Inter,sans-serif;margin:0 0 2px}
+.card .sub{font-size:14px;margin:0 0 16px}
+.hero{padding:24px 22px 22px}
+.hero .lbl{font-size:15px}
+.hero .val{font-size:clamp(60px,19vw,112px);margin:4px 0 12px}
+.hero .val small{font-size:.3em;color:var(--mute);margin-left:8px;letter-spacing:0}
+.save{display:inline-flex;align-items:center;gap:8px;background:rgba(255,143,163,.2);border:1px solid rgba(255,143,163,.35);color:#ffd0d9;padding:8px 14px;border-radius:99px;font-weight:500;font-size:14px}
+.save:empty{display:none}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpis div{border-radius:22px;padding:14px 16px}
+.kpis b{display:block;font:300 clamp(26px,7vw,34px)/1.1 "Inter Tight",sans-serif;letter-spacing:-.02em;margin-top:2px}
+.kpis span{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.install{display:none;border-radius:22px;padding:14px 16px;font-size:14px;align-items:center;gap:12px}
+.install.show{display:flex}
+.install p{margin:0;flex:1}
+.install button{width:36px;height:36px;border-radius:50%;color:var(--mute);font-size:20px;flex:none}
+</style>
+<main class="wrap">
+  <div class="install glass" id="install"><p>Pentru aplicație pe ecranul principal: apasă <b>Partajare</b> în Safari, apoi <b>Adaugă pe ecranul principal</b>.</p><button id="installx" aria-label="Închide">×</button></div>
+  <section class="card hero glass" id="s-home">
+    <div class="lbl mute">Cost electricitate în <span id="hmonth"></span></div>
+    <div class="val big" id="hcost">0<small>lei</small></div>
+    <div class="save" id="hsave"></div>
+  </section>
+  <div class="kpis" id="kpis"></div>
+
+<style>
+.cmp{display:grid;gap:16px}
+.cmp .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:baseline;font-size:15px}
+.cmp .t{grid-column:1/-1;height:14px;border-radius:99px;background:rgba(0,0,0,.25);box-shadow:inset 0 1px 2px rgba(0,0,0,.35);overflow:hidden}
+.cmp .t i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6e5a8c,var(--dusk));box-shadow:inset 0 1px 0 rgba(255,255,255,.35);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.cmp .r.e .t i{background:linear-gradient(90deg,#ff6f8b,var(--rose))}
+.cmp .r b{font-weight:600;white-space:nowrap;text-align:right}
+.cmp .r em{font-style:normal;color:var(--mute);font-size:13px;margin-left:6px}
+</style>
+  <section class="card glass">
+    <h2>Electric vs. combustibil</h2>
+    <p class="sub mute" id="cmpsub"></p>
+    <div class="cmp" id="cmp"></div>
+  </section>
+
+<style>
+.chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;height:180px}
+.col button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:180px;width:100%;gap:6px;padding:0}
+.col .bar{width:100%;max-width:44px;border-radius:14px 14px 8px 8px;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.18);min-height:6px;transition:height .6s cubic-bezier(.2,.8,.2,1)}
+.col.on .bar{background:linear-gradient(180deg,#ffb3c1,#ff6f8b);border-color:rgba(255,255,255,.4);box-shadow:0 8px 24px rgba(255,111,139,.4)}
+.col span{font-size:13px;color:var(--mute);text-transform:capitalize}
+.col.on span{color:var(--ink);font-weight:600}
+.col small{font-size:12px;color:var(--mute);white-space:nowrap;min-height:16px}
+</style>
+  <section class="card glass">
+    <h2>Ultimele 6 luni</h2>
+    <p class="sub mute">Cost electricitate pe lună. Atinge o lună ca s-o deschizi.</p>
+    <div class="chart" id="chart"></div>
+  </section>
+
+<style>
+.it{display:grid;grid-template-columns:46px minmax(0,1fr) auto 36px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.it:last-child{border-bottom:0;padding-bottom:0}
+.dot{width:46px;height:46px;border-radius:16px;background:linear-gradient(140deg,rgba(255,143,163,.45),rgba(143,122,168,.35));border:1px solid rgba(255,255,255,.22);display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.dot svg{width:20px;height:20px;fill:#fff}
+.it .n{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .d{font-size:13px;color:var(--mute)}
+.it .p{text-align:right;font-weight:600;white-space:nowrap}
+.it .p small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.it .x{width:36px;height:44px;border-radius:12px;color:var(--mute);font-size:20px}
+.it .x:active{background:var(--line)}
+.empty{text-align:center;padding:22px 8px 8px}
+.empty b{display:block;font-weight:600;margin-bottom:4px}
+</style>
+  <section class="card glass" id="s-list">
+    <h2 style="margin-bottom:6px">Încărcări</h2>
+    <div id="list"></div>
+  </section>
+
+<style>
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fl{display:block}
+.fl span{display:block;font-size:13px;color:var(--mute);margin:0 0 6px 4px}
+.fl input,.bk textarea{width:100%;height:52px;padding:0 16px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.22);box-shadow:inset 0 1px 3px rgba(0,0,0,.3);font-size:16px}
+.fl input:focus,.bk textarea:focus{border-color:var(--rose);outline:none}
+details summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"›";font-size:24px;color:var(--mute);transform:rotate(90deg);transition:transform .25s}
+details[open] summary::after{transform:rotate(-90deg)}
+details .body{margin-top:16px;display:grid;gap:12px}
+.bk textarea{height:auto;min-height:96px;padding:12px 14px;font:13px/1.4 ui-monospace,monospace}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.pill{height:46px;padding:0 18px;border-radius:99px;font-weight:500;font-size:15px;display:inline-flex;align-items:center;cursor:pointer}
+.pill.g{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.pill.pri{background:linear-gradient(180deg,#ffb3c1,#ff7f98);color:#2a0f1c;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 26px rgba(255,111,139,.4)}
+@media(max-width:380px){.grid2{grid-template-columns:minmax(0,1fr)}}
+</style>
+  <section class="card glass" id="s-month">
+    <details id="mdet">
+      <summary><div><h2>Date pentru <span id="mdlabel"></span></h2><div class="mute" style="font-size:14px">Kilometraj de la bord și prețuri la carburanți</div></div></summary>
+      <div class="body grid2">
+        <label class="fl"><span>Km început de lună</span><input id="mstart" inputmode="numeric" placeholder="ex: 48200"></label>
+        <label class="fl"><span>Km sfârșit de lună</span><input id="mend" inputmode="numeric" placeholder="ex: 49650"></label>
+        <label class="fl"><span>Motorină (lei/l)</span><input id="dprice" inputmode="decimal" placeholder="ex: 7,60"></label>
+        <label class="fl"><span>Benzină (lei/l)</span><input id="pprice" inputmode="decimal" placeholder="ex: 7,40"></label>
+        <label class="fl"><span>Consum motorină (l/100 km)</span><input id="dref" inputmode="decimal"></label>
+        <label class="fl"><span>Consum benzină (l/100 km)</span><input id="bref" inputmode="decimal"></label>
+      </div>
+    </details>
+  </section>
+
+  <section class="card glass bk" id="s-backup">
+    <details id="bdet">
+      <summary><div><h2>Backup</h2><div class="mute" style="font-size:14px">Datele stau deocamdată doar pe acest telefon</div></div></summary>
+      <div class="body">
+        <div class="btns">
+          <button class="pill pri" id="bdown">Descarcă backup</button>
+          <label class="pill g" for="bfile">Încarcă backup</label>
+          <input type="file" id="bfile" accept="application/json,.json" hidden>
+        </div>
+        <textarea id="bk" placeholder="Sau: Exportă ca text, copiază și păstrează-l"></textarea>
+        <div class="btns">
+          <button class="pill g" id="bexport">Exportă ca text</button>
+          <button class="pill g" id="bcopy">Copiază</button>
+          <button class="pill g" id="bimport">Importă din text</button>
+        </div>
+        <div class="mute" id="bstatus" style="font-size:14px"></div>
+      </div>
+    </details>
+  </section>
+</main>
+
+<style>
+.dock{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:4px;padding:8px;border-radius:99px;width:min(420px,calc(100% - 32px));justify-content:space-between}
+.dock button{flex:1;height:52px;border-radius:99px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:500;color:var(--mute)}
+.dock button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dock button.on{color:var(--ink);background:rgba(255,255,255,.12)}
+.dock .plus{flex:0 0 60px;height:60px;width:60px;margin:-14px 2px;border-radius:50%;background:linear-gradient(180deg,#ffb3c1,#ff6f8b);color:#2a0f1c;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -3px 6px rgba(160,30,70,.35),0 12px 30px rgba(255,111,139,.55);border:1px solid rgba(255,255,255,.5)}
+.dock .plus svg{width:28px;height:28px;stroke-width:2.4}
+.dock button:active{transform:scale(.94)}
+</style>
+<nav class="dock glass" aria-label="Navigare">
+  <button data-go="s-home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Rezumat</button>
+  <button data-go="s-list"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Istoric</button>
+  <button class="plus" id="fab" aria-label="Încărcare nouă"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-go="s-month"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Lună</button>
+  <button data-go="s-backup"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Backup</button>
+</nav>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(10,4,16,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:8}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;border-radius:34px 34px 0 0;padding:10px 20px calc(env(safe-area-inset-bottom) + 20px);transform:translateY(105%);transition:transform .38s cubic-bezier(.2,.9,.2,1);z-index:9;max-height:92vh;overflow:auto;overscroll-behavior:contain;background:linear-gradient(160deg,rgba(70,40,80,.72),rgba(30,16,36,.82))}
+.open .scrim{opacity:1;pointer-events:auto}
+.open .sheet{transform:translateY(var(--dy,0px))}
+.grabzone{padding:6px 0 14px;touch-action:none;cursor:grab}
+.grab{width:42px;height:5px;border-radius:9px;background:rgba(255,255,255,.35);margin:0 auto}
+.sheet h3{font:600 21px/1.2 Inter,sans-serif;margin:0 0 16px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -20px 16px;padding:2px 20px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:44px;padding:0 18px;border-radius:99px;font-size:15px;font-weight:500;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.chip.on{background:linear-gradient(180deg,#ffb3c1,#ff7f98);color:#2a0f1c;border-color:rgba(255,255,255,.5)}
+.chip.add{background:none;border-style:dashed;color:var(--mute);box-shadow:none}
+.newloc{display:none;gap:8px;margin:-4px 0 16px}
+.newloc.show{display:flex}
+.newloc input{flex:1;height:46px;padding:0 14px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.25);font-size:16px}
+.amt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.amt label{border-radius:22px;padding:14px 16px;display:block;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
+.amt label:focus-within{border-color:var(--rose)}
+.amt span{font-size:13px;color:var(--mute)}
+.amt input{width:100%;border:0;background:none;font:300 clamp(32px,10vw,40px)/1.15 "Inter Tight",sans-serif;padding:2px 0 0;outline:none}
+.rate{margin:12px 4px 16px;font-size:15px;color:var(--mute);min-height:22px}
+.rate b{color:var(--ink)}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.err{color:#ffc2cd;font-size:14px;min-height:20px;margin-top:10px}
+.lock{overflow:hidden}
+</style>
+<div id="sheetwrap">
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet glass" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shtitle">
+    <div class="grabzone" id="grabzone"><div class="grab"></div></div>
+    <h3 id="shtitle">Încărcare nouă</h3>
+    <div class="chips" id="chips"></div>
+    <div class="newloc" id="newloc"><input id="fnewloc" placeholder="Numele locației"><button class="pill g" id="fnewlocbtn">Adaugă</button></div>
+    <div class="amt">
+      <label><span>kWh încărcați</span><input id="fkwh" inputmode="decimal" placeholder="0"></label>
+      <label><span>Ai plătit (lei)</span><input id="fpaid" inputmode="decimal" placeholder="0"></label>
+    </div>
+    <div class="rate" id="rate"></div>
+    <div class="srow">
+      <label class="fl"><span>Data</span><input id="fdate" type="date"></label>
+      <button class="pill pri" id="fadd" style="height:52px;padding:0 28px">Salvează</button>
+    </div>
+    <div class="err" id="ferr"></div>
+  </div>
+</div>
+
+<style>
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translate(-50%,16px);border-radius:99px;padding:8px 8px 8px 18px;display:flex;align-items:center;gap:12px;font-weight:500;font-size:15px;opacity:0;pointer-events:none;transition:.3s;z-index:10;white-space:nowrap;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{height:38px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.9);color:#2a0f1c;font-weight:600}
+.toast button:empty{display:none}
+</style>
+<div class="toast glass" id="toast"><span id="tmsg"></span><button id="tbtn"></button></div>
+
+<script>
+{
+const KEY='incarcari-ev-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));
+const fmt=(n,d=2)=>isFinite(n)?n.toLocaleString('ro-RO',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const dec=n=>isFinite(n)?String(n).replace('.',','):'';
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const shift=(k,by)=>{let[y,m]=k.split('-').map(Number);m+=by;while(m<1){m+=12;y--}while(m>12){m-=12;y++}return y+'-'+pad(m)};
+const mname=(k,o={month:'long',year:'numeric'})=>{const[y,m]=k.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('ro-RO',o)};
+const dname=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('ro-RO',{weekday:'short',day:'numeric',month:'short'})};
+
+let db;
+try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+function normalize(d){
+  if(!d||typeof d!=='object')d={};
+  d.locations=Array.isArray(d.locations)&&d.locations.length?d.locations:['Stație primărie','PPC'];
+  d.sessions=Array.isArray(d.sessions)?d.sessions:[];
+  d.months=d.months||{};
+  d.ref=d.ref||{diesel:5.5,benzina:7.0};
+  return d;
+}
+db=normalize(db);
+
+let cur=today().slice(0,7),loc=db.locations[0],tt;
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){toast('Nu pot salva pe acest telefon');return false}}
+function toast(msg,btn,fn){$('tmsg').textContent=msg;$('tbtn').textContent=btn||'';$('tbtn').onclick=fn||null;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),4500)}
+
+function monthData(k){
+  const ss=db.sessions.filter(s=>s.date.startsWith(k));
+  const kwh=ss.reduce((a,s)=>a+s.kwh,0),paid=ss.reduce((a,s)=>a+s.paid,0);
+  const mo=db.months[k]||{};
+  const km=(mo.end>mo.start)?mo.end-mo.start:NaN;
+  const dl=km*db.ref.diesel/100,pl=km*db.ref.benzina/100;
+  return{ss,kwh,paid,mo,km,cons:kwh/km*100,per100:paid/km*100,dl,pl,dc:dl*mo.dprice,pc:pl*mo.pprice};
+}
+
+function render(){
+  const d=monthData(cur);
+  $('mlabel').textContent=mname(cur,{month:'short',year:'numeric'}).replace('.','');
+  $('hmonth').textContent=mname(cur,{month:'long'});
+  $('mdlabel').textContent=mname(cur,{month:'long'});
+  $('hcost').innerHTML=esc(fmt(d.paid))+'<small>lei</small>';
+  $('hsave').textContent=isFinite(d.dc)?(d.dc-d.paid>=0?'Ai economisit '+fmt(d.dc-d.paid)+' lei față de motorină':'Cu '+fmt(d.paid-d.dc)+' lei peste motorină'):'';
+  const k=[['kWh încărcați',fmt(d.kwh,1)],['Km parcurși',isFinite(d.km)?fmt(d.km,0):'—'],['kWh / 100 km',fmt(d.cons,1)],['Lei / 100 km',fmt(d.per100)]];
+  $('kpis').innerHTML=k.map(([a,b])=>`<div class="glass"><span>${a}</span><b>${esc(b)}</b></div>`).join('');
+
+  const rows=[['e','Electric',d.paid,fmt(d.kwh,1)+' kWh'],['d','Motorină',d.dc,isFinite(d.dl)?fmt(d.dl,1)+' l':''],['b','Benzină',d.pc,isFinite(d.pl)?fmt(d.pl,1)+' l':'']];
+  const max=Math.max(...rows.map(r=>isFinite(r[2])?r[2]:0),1);
+  $('cmp').innerHTML=rows.map(([c,n,v,q])=>`<div class="r ${c}"><span>${n}<em>${esc(q)}</em></span><b>${isFinite(v)?esc(fmt(v))+' lei':'—'}</b><div class="t"><i style="width:${isFinite(v)?Math.max(2,v/max*100):0}%"></i></div></div>`).join('');
+  $('cmpsub').textContent=!isFinite(d.km)?'Adaugă kilometrajul din „Lună” ca să vezi comparația.':(!isFinite(d.dc)||!isFinite(d.pc))?'Adaugă prețurile la motorină și benzină din „Lună”.':'Aceiași '+fmt(d.km,0)+' km, cu o mașină pe motorină sau benzină.';
+
+  const ms=[...Array(6)].map((_,i)=>shift(cur,i-5));
+  const vals=ms.map(m=>monthData(m).paid),mx=Math.max(...vals,1);
+  $('chart').innerHTML=ms.map((m,i)=>`<div class="col${m===cur?' on':''}"><button data-m="${m}" aria-label="${esc(mname(m))}"><small>${vals[i]?esc(fmt(vals[i],0)):''}</small><div class="bar" style="height:${Math.max(6,vals[i]/mx*120)}px"></div><span>${esc(mname(m,{month:'short'}).replace('.',''))}</span></button></div>`).join('');
+
+  const list=[...d.ss].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  $('list').innerHTML=list.length?list.map(s=>`<div class="it"><div class="dot"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></div><div><div class="n">${esc(s.loc)}</div><div class="d">${esc(dname(s.date))} · ${esc(fmt(s.kwh,1))} kWh</div></div><div class="p">${s.paid?esc(fmt(s.paid))+' lei':'Gratuit'}<small>${s.paid&&s.kwh?esc(fmt(s.paid/s.kwh))+' lei/kWh':''}</small></div><button class="x" data-id="${esc(s.id)}" aria-label="Șterge">×</button></div>`).join(''):`<div class="empty"><b>Nicio încărcare în ${esc(mname(cur,{month:'long'}))}</b><span class="mute">Apasă + ca s-o adaugi pe prima.</span></div>`;
+
+  const mo=d.mo;
+  $('mstart').value=isFinite(mo.start)?mo.start:'';$('mend').value=isFinite(mo.end)?mo.end:'';
+  $('dprice').value=dec(mo.dprice);$('pprice').value=dec(mo.pprice);
+  $('dref').value=dec(db.ref.diesel);$('bref').value=dec(db.ref.benzina);
+}
+
+function renderChips(){$('chips').innerHTML=db.locations.map(l=>`<button class="chip${l===loc?' on':''}" data-l="${esc(l)}">${esc(l)}</button>`).join('')+'<button class="chip add" id="addloc">+ Locație</button>'}
+function rate(){const k=num($('fkwh').value),p=num($('fpaid').value);$('rate').innerHTML=k>0&&p>=0?(p===0?'<b>Gratuit</b>':'<b>'+esc(fmt(p/k))+' lei/kWh</b>'):'Prețul pe kWh se calculează singur.'}
+function openSheet(){$('fdate').value=today();$('ferr').textContent='';renderChips();rate();$('sheet').style.removeProperty('--dy');$('sheetwrap').classList.add('open');document.body.classList.add('lock')}
+function closeSheet(){$('sheetwrap').classList.remove('open');$('newloc').classList.remove('show');document.body.classList.remove('lock');$('sheet').style.removeProperty('--dy')}
+
+function addSession(){
+  const date=$('fdate').value,kwh=num($('fkwh').value),paid=num($('fpaid').value);
+  if(!loc)return $('ferr').textContent='Alege o locație.';
+  if(!(kwh>0))return $('ferr').textContent='Introdu câți kWh ai încărcat.';
+  if(!(paid>=0))return $('ferr').textContent='Introdu suma plătită (0 dacă a fost gratuit).';
+  if(!date)return $('ferr').textContent='Alege data.';
+  db.sessions.push({id:Date.now(),date,loc,kwh,paid});
+  if(!save())return;
+  $('fkwh').value='';$('fpaid').value='';
+  cur=date.slice(0,7);closeSheet();render();toast('Încărcare salvată');
+}
+
+function importText(txt){
+  try{const d=JSON.parse(txt);if(!Array.isArray(d.sessions)||!Array.isArray(d.locations))throw 0;db=normalize(d);loc=db.locations[0];save();render();$('bstatus').textContent='Import reușit: '+db.sessions.length+' încărcări.'}
+  catch(e){$('bstatus').textContent='Fișierul sau textul nu este un backup valid.'}
+}
+
+let y0=null;
+$('grabzone').addEventListener('pointerdown',e=>{y0=e.clientY;$('sheet').style.transition='none';$('grabzone').setPointerCapture(e.pointerId)});
+$('grabzone').addEventListener('pointermove',e=>{if(y0===null)return;$('sheet').style.setProperty('--dy',Math.max(0,e.clientY-y0)+'px')});
+$('grabzone').addEventListener('pointerup',e=>{const dy=e.clientY-y0;y0=null;$('sheet').style.transition='';if(dy>90)closeSheet();else $('sheet').style.removeProperty('--dy')});
+
+$('fab').onclick=openSheet;
+$('scrim').onclick=closeSheet;
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='addloc'){$('newloc').classList.add('show');$('fnewloc').focus();return}loc=b.dataset.l;renderChips()};
+$('fnewlocbtn').onclick=()=>{const n=$('fnewloc').value.trim();if(!n)return;if(!db.locations.includes(n))db.locations.push(n);loc=n;save();$('fnewloc').value='';$('newloc').classList.remove('show');renderChips()};
+$('fnewloc').onkeydown=e=>{if(e.key==='Enter')$('fnewlocbtn').click()};
+$('fkwh').oninput=rate;$('fpaid').oninput=rate;
+$('fadd').onclick=addSession;
+$('mprev').onclick=()=>{cur=shift(cur,-1);render()};
+$('mnext').onclick=()=>{cur=shift(cur,1);render()};
+$('chart').onclick=e=>{const b=e.target.closest('button[data-m]');if(b){cur=b.dataset.m;render()}};
+$('list').onclick=e=>{const b=e.target.closest('button.x');if(!b)return;const i=db.sessions.findIndex(s=>String(s.id)===b.dataset.id);if(i<0)return;const[s]=db.sessions.splice(i,1);save();render();toast('Încărcare ștearsă','Anulează',()=>{db.sessions.push(s);save();render();$('toast').classList.remove('show')})};
+['mstart','mend','dprice','pprice','dref','bref'].forEach(id=>$(id).addEventListener('change',()=>{
+  db.months[cur]={start:num($('mstart').value),end:num($('mend').value),dprice:num($('dprice').value),pprice:num($('pprice').value)};
+  const dr=num($('dref').value),br=num($('bref').value);db.ref={diesel:isFinite(dr)?dr:5.5,benzina:isFinite(br)?br:7.0};
+  save();render();
+}));
+document.querySelector('.dock').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-go]');if(!b)return;
+  document.querySelectorAll('.dock button[data-go]').forEach(x=>x.classList.toggle('on',x===b));
+  const t=$(b.dataset.go);
+  if(b.dataset.go==='s-month')$('mdet').open=true;
+  if(b.dataset.go==='s-backup')$('bdet').open=true;
+  if(b.dataset.go==='s-home')scrollTo({top:0,behavior:'smooth'});else t.scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+$('bdown').onclick=()=>{
+  const blob=new Blob([JSON.stringify(db,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='incarcari-ev-'+today()+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  $('bstatus').textContent='Backup descărcat.';
+};
+$('bfile').onchange=async e=>{const f=e.target.files[0];if(f)importText(await f.text());e.target.value=''};
+$('bexport').onclick=()=>{$('bk').value=JSON.stringify(db);$('bstatus').textContent='Backup generat. Copiază-l și păstrează-l.'};
+$('bcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('bk').value);$('bstatus').textContent='Copiat.'}catch(e){$('bstatus').textContent='Nu pot copia automat. Selectează textul manual.'}};
+$('bimport').onclick=()=>importText($('bk').value);
+
+// Indicație de instalare pe iPhone, doar în Safari și doar dacă nu e deja instalată
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let hidden=false;try{hidden=localStorage.getItem('ev-install-hidden')==='1'}catch(e){}
+if(ios&&!standalone&&!hidden)$('install').classList.add('show');
+$('installx').onclick=()=>{$('install').classList.remove('show');try{localStorage.setItem('ev-install-hidden','1')}catch(e){}};
+
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+render();
+}
+</script>
+</body>
+</html>
