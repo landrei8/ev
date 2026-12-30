@@ -1,6 +1,6 @@
 // Service worker: aplicația merge și offline.
 // Mărește VERSION la fiecare modificare a fișierelor, ca telefonul să ia versiunea nouă.
-const VERSION = 'ev-v3';
+const VERSION = 'ev-v4';
 const SHELL = [
   './',
   './index.html',

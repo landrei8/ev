@@ -481,8 +481,9 @@ async function syncNow(){
     }
     S.last=Date.now();saveSync();lastErr='';status('ok');
   }catch(e){
-    lastErr=e.message;status(e.auth?'auth':'err');
+    lastErr=e.message;
     if(e.auth){S.key='';saveSync();renderSync()}
+    status(e.auth?'auth':'err');
   }finally{busy=false;if(S.queue.length&&S.key&&!lastErr)schedule(300)}
 }
 
