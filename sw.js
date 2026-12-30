@@ -1,6 +1,6 @@
 // Service worker: aplicația merge și offline.
 // Mărește VERSION la fiecare modificare a fișierelor, ca telefonul să ia versiunea nouă.
-const VERSION = 'ev-v8';
+const VERSION = 'ev-v9';
 const SHELL = [
   './',
   './index.html',
@@ -32,7 +32,7 @@ self.addEventListener('fetch', e => {
   // Pagina: întâi rețeaua (ca să vină versiunea nouă), apoi cache-ul dacă ești offline.
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return r; })
+      fetch(req, { cache: 'no-cache' }).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return r; })
         .catch(() => caches.match('./index.html'))
     );
     return;
